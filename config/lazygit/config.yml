@@ -469,3 +469,7 @@ customCommands:
     context: "localBranches"
     command: "gh pr view --web {{.SelectedLocalBranch.Name}}"
     description: "Open PR in browser"
+  - key: "<c-g>"
+    context: "files"
+    command: 'cp "$(git rev-parse --git-dir)/COMMIT_MESSAGE" "$(git rev-parse --git-dir)/LAZYGIT_PENDING_COMMIT"'
+    description: "Load .git/COMMIT_MESSAGE as commit draft"
