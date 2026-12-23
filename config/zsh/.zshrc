@@ -195,15 +195,15 @@ fi
 
 # add color to man pages
 export MANROFFOPT='-c'
-export LESS_TERMCAP_mb=$(tput bold; tput setaf 2)
-export LESS_TERMCAP_md=$(tput bold; tput setaf 6)
-export LESS_TERMCAP_me=$(tput sgr0)
-export LESS_TERMCAP_so=$(tput bold; tput setaf 3; tput setab 4)
-export LESS_TERMCAP_se=$(tput rmso; tput sgr0)
-export LESS_TERMCAP_us=$(tput smul; tput bold; tput setaf 7)
-export LESS_TERMCAP_ue=$(tput rmul; tput sgr0)
-export LESS_TERMCAP_mr=$(tput rev)
-export LESS_TERMCAP_mh=$(tput dim)
+export LESS_TERMCAP_mb=$'\e[1;32m'     # blink     → bold green
+export LESS_TERMCAP_md=$'\e[1;36m'     # bold      → bold cyan
+export LESS_TERMCAP_me=$'\e[0m'        # end bold/blink
+export LESS_TERMCAP_so=$'\e[1;33;44m'  # standout  → bold yellow on blue
+export LESS_TERMCAP_se=$'\e[0m'        # end standout
+export LESS_TERMCAP_us=$'\e[4;1;37m'   # underline → underlined bold white
+export LESS_TERMCAP_ue=$'\e[0m'        # end underline
+export LESS_TERMCAP_mr=$'\e[7m'        # reverse
+export LESS_TERMCAP_mh=$'\e[2m'        # dim
 
 # prefer zoxide over z.sh
 if [[ -x "$(command -v zoxide)" ]]; then
@@ -232,6 +232,12 @@ fi
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
-[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"
+# [[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"
+[[ -x "$(command -v mise)" ]] && eval "$(mise activate zsh)"
+# run mise only on cd, not on every prompt: starting any program here can stall
+# for 0.3–0.9 s, and the precmd hook starts `mise hook-env` on every Enter.
+# (MISE_HOOK_ENV_CHPWD_ONLY doesn't help: the hook still starts mise, which then exits.)
+# After editing mise.toml or `mise use` without changing folders, run `cd .`
+(( $+functions[_mise_hook_precmd] )) && add-zsh-hook -d precmd _mise_hook_precmd
 
 echo "\033[32m\033[0m .zshrc loaded"
