@@ -16,3 +16,7 @@ fi
 if [[ -x "$(command -v rbenv)" ]]; then
   eval "$(rbenv init - --no-rehash zsh)";
 fi
+
+if [[ -x "$(command -v mise)" ]]; then
+  eval "$(mise activate zsh --shims)";
+fi
