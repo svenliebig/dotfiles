@@ -35,12 +35,10 @@ JOBS_INDICATOR='%(1j.%F{208}✱%f.)'
 
 # show user@host when this shell runs on a machine reached over SSH,
 # so a remote prompt is never mistaken for the local one
-ssh_prompt() {
-    [[ -n "$SSH_CONNECTION" || -n "$SSH_TTY" ]] || return
+# Set once at startup: the SSH state of a shell never changes, so no process per prompt.
+SSH_INDICATOR=''
+[[ -n "$SSH_CONNECTION" || -n "$SSH_TTY" ]] && SSH_INDICATOR='%F{208}%B%n@%m%b%f '
 
-    write '208' "%B%n@%m%b "
-}
-#
 # node version for the prompt, returned in $REPLY.
 # `node -v` only runs when the node binary or the directory changes.
 node_prompt() {
@@ -158,8 +156,7 @@ async_register_callback vcs_info git_status_done
 
 _nn_precmd() {
     node_prompt
-    print -P "\n\e[1m%F{075}%~\e[0m $REPLY"
-    print -P "\n$(ssh_prompt)\e[1m%F{075}%~\e[0m $(node_prompt)"
+    print -P "\n$SSH_INDICATOR\e[1m%F{075}%~\e[0m $REPLY"
     async_job vcs_info git_status "$PWD"
 }
 
