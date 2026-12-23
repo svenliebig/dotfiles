@@ -23,14 +23,12 @@ prepend_path $SOFTWARE/bin
 [[ -a ~/.localrc ]] && source ~/.localrc
 
 # list all files in $ZDOTDIR/extensions and source them
-if [[ -d "$ZDOTDIR/extensions" && -n "$ZDOTDIR/extensions"/*(/N) ]]; then
-  echo "📂 Loading extensions..."
-  for file in "$ZDOTDIR/extensions"/*; do
-    [[ -f "$file" && -r "$file" ]] && source "$file"
-  done
-else
-  echo "No files in extensions"
-fi
+# (N) makes an empty folder expand to nothing instead of aborting with "no matches found";
+# (-.) keeps regular files only, following symlinks
+for file in "$ZDOTDIR/extensions"/*(N-.); do
+  [[ -r "$file" ]] && source "$file"
+done
+unset file
 
 
 if alias boo &>/dev/null; then
